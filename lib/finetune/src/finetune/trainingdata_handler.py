@@ -184,6 +184,12 @@ class TrainingDataHandler:
                 all_samples, max_seq_length, base_model
             )
 
+        if not passing_samples:
+            raise ValueError(
+                f"No training samples fit within max_seq_length ({max_seq_length}), "
+                "consider increasing it"
+            )
+
         if len(passing_samples) < (len(all_samples) / 2):
             logger.warning(
                 "Samples consistently exceed max_seq_length, consider increasing"

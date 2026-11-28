@@ -179,6 +179,15 @@ class MLXLoRATrainer(LoRATrainer):
         """
         return self._write_config(self.prepare_data())
 
+    def has_adapter(self) -> bool:
+        """Check whether training has saved an adapter, as a checkpoint or the final one.
+
+        Returns:
+            bool: True if the adapter folder holds any adapter file.
+
+        """
+        return any(Path(self.adapter_dir).glob("*adapters.safetensors"))
+
     def _latest_checkpoint(self) -> tuple[Path, int] | None:
         # get most recently modified checkpoint file, and extract iteration number from it
         checkpoints = [
