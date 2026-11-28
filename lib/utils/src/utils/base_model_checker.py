@@ -51,12 +51,12 @@ class BaseModelChecker:
         )
 
     @staticmethod
-    def record(report: BaseModelReport, path: Path) -> None:
+    def record(report: BaseModelReport, records_file: Path) -> None:
         """Add a model with no findings to a record of checked base models.
 
         Args:
             report (BaseModelReport): The report of the model's check.
-            path (Path): YAML file holding the record.
+            records_file (Path): YAML file holding the record.
 
         Raises:
             ValueError: If the report has findings.
@@ -65,10 +65,10 @@ class BaseModelChecker:
         if report.findings:
             raise ValueError(f"{report.repo_id} has findings, so cannot be recorded")
         records: BaseModelRecords = BaseModelRecords.model_validate(
-            yaml.safe_load(path.read_text())
+            yaml.safe_load(records_file.read_text())
         )
         records.models[report.repo_id] = report.revision
-        path.write_text(yaml.safe_dump(records.model_dump()))
+        records_file.write_text(yaml.safe_dump(records.model_dump()))
 
     @staticmethod
     def _check_formats(folder: Path) -> list[str]:
