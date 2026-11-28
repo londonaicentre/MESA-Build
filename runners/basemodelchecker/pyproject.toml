@@ -1,0 +1,33 @@
+[project]
+name = "basemodelchecker-runner"
+version = "0.1.0"
+requires-python = ">=3.13"
+license = "LicenseRef-Proprietary"
+license-files = [ "LICENSE.md" ]
+dependencies = [
+    "londonaicentre-mesa-utils[basemodelcheck]>=2.2.0",
+    "pydantic-settings>=2.14.1",
+]
+
+[project.scripts]
+mesa-build-check-base-model = "basemodelchecker_runner.__main__:run"
+
+[build-system]
+requires = ["uv_build>=0.11.19,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+londonaicentre-mesa-utils = { path = "../../lib/utils", editable = true }
+londonaicentre-mesa-types = { path = "../../lib/types", editable = true }
+
+[tool.pytest]
+markers = ["integration: tests that read or write files on disk"]
+strict_markers = true
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "pytest-mock>=3.14.0",
+    "ruff>=0.15.16",
+    "ty>=0.0.47",
+]
