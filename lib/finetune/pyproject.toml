@@ -10,9 +10,9 @@ version = "2.1.0"
 requires-python = ">=3.12"
 license = "LicenseRef-Proprietary"
 dependencies = [
-    "londonaicentre-mesa-utils",
+    "londonaicentre-mesa-utils>=2.2.1",
     "londonaicentre-mesa-datagen",
-    "londonaicentre-mesa-types",
+    "londonaicentre-mesa-types>=2.7.0",
     "pydantic>=2.12.5",
     "pyyaml>=6.0",
     "sagemaker==2.257.7",
@@ -49,9 +49,12 @@ finetune = [
 [dependency-groups]
 dev = [
     "mypy>=1.18.2",
-    "pytest>=8.0.0",
+    "pytest>=9.0.2",
     "pytest-mock>=3.14.0",
     "ruff>=0.14.6",
     "types-pyyaml>=6.0.12.20250915",
 ]
 
+[tool.pytest]
+markers = ["integration: tests that read or write files on disk"]
+strict_markers = true

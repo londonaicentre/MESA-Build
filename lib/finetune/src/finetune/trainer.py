@@ -8,12 +8,15 @@ from importlib import import_module
 from pathlib import Path
 from typing import IO, Any, Final, Self
 
+import yaml
+from mesa_types.base_model import BaseModelRecords
 from mesa_types.model_card import ModelCard
 from pydantic import BaseModel
 
 from finetune.config import FinetuneConfig
 from finetune.trainingdata_handler import TrainingDataHandler
 from utils.aws import AWS
+from utils.base_model import BaseModelFiles
 from utils.prompt import BasePromptBuilder
 from utils.schema_resolver import SchemaResolver
 
@@ -36,6 +39,7 @@ class LoRATrainer:
     """
 
     __LICENSE: Final[Path] = Path(__file__).parents[2] / "LICENSE.md"
+    __BASE_MODELS: Final[Path] = Path(__file__).parent / "config" / "base_models.yaml"
     __MODEL_CARDS: Final[tuple[Path, Path]] = (
         Path("model_card.yml"),
         Path("model_card.yaml"),
@@ -62,6 +66,14 @@ class LoRATrainer:
 
         self.config = config if config is not None else FinetuneConfig.load(config_path)
         self.base_model = self.config.training.base_model
+        records: BaseModelRecords = LoRATrainer._load_base_model_records()
+        if self.base_model not in records.models:
+            raise ValueError(
+                f"{self.base_model} is not a checked base model, so check it with the "
+                "base-model-check workflow first"
+            )
+        self.base_model_revision = records.models[self.base_model]
+        self.base_model_path: str | None = None
         self.max_seq_length = self.config.training.max_seq_length
 
         self.job_id = LoRATrainer._make_job_id(description)
@@ -70,6 +82,19 @@ class LoRATrainer:
         self.bucket = aws_config["bucket"]
         self.region = aws_config["region"]
         self.role = aws_config.get("role", "")
+
+    @staticmethod
+    def _load_base_model_records() -> BaseModelRecords:
+        return BaseModelRecords.model_validate(
+            yaml.safe_load(LoRATrainer.__BASE_MODELS.read_text())
+        )
+
+    def _fetch_base_model(self) -> str:
+        if self.base_model_path is None:
+            self.base_model_path = str(
+                BaseModelFiles.fetch(self.base_model, self.base_model_revision)
+            )
+        return self.base_model_path
 
     @staticmethod
     def _make_job_id(description: str) -> str:
@@ -217,7 +242,7 @@ class LoRATrainer:
             schema=self.schema,
             prompt_builder=self.prompt_builder,
             training_batch_names=self.training_batch_names,
-            base_model=self.base_model,
+            base_model=self._fetch_base_model(),
             max_seq_length=self.max_seq_length,
             bucket=self.bucket,
             s3_prefix="trainingdata",

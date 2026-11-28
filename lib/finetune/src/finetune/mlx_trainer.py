@@ -159,6 +159,7 @@ class MLXLoRATrainer(LoRATrainer):
                 "prepare_data must run before _write_config (num_samples unset)"
             )
         config = self.config.to_mlx_config(self.num_samples)
+        config["model"] = self._fetch_base_model()
         config["data"] = data_dir
         config["adapter_path"] = self.adapter_dir
 
@@ -354,7 +355,7 @@ class MLXLoRATrainer(LoRATrainer):
             [
                 "mlx_lm.fuse",
                 "--model",
-                self.base_model,
+                self._fetch_base_model(),
                 "--adapter-path",
                 self.adapter_dir,
                 "--save-path",
