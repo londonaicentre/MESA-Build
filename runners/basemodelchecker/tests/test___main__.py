@@ -98,7 +98,7 @@ class TestRun:
                 "record",
                 "--report",
                 str(tmp_path / "report.json"),
-                "--record",
+                "--records-file",
                 "/corge.yaml",
             ],
         )

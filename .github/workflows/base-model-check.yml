@@ -74,7 +74,7 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - name: record model
         working-directory: runners/basemodelchecker
-        run: uv run mesa-build-check-base-model record --report ../../report/report.json --record ../../lib/finetune/src/finetune/config/base_models.yaml
+        run: uv run mesa-build-check-base-model record --report ../../report/report.json --records-file ../../lib/finetune/src/finetune/config/base_models.yaml
       - uses: peter-evans/create-pull-request@v8
         with:
           add-paths: lib/finetune/src/finetune/config/base_models.yaml

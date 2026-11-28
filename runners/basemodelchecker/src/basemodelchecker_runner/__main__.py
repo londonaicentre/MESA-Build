@@ -25,12 +25,13 @@ class Check(BaseModel):
 
 class Record(BaseModel):
     report: Path
-    record: Path
+    records_file: Path
 
     def cli_cmd(self) -> None:
         """Add a base model whose report has no findings to the record."""
         BaseModelChecker.record(
-            BaseModelReport.model_validate_json(self.report.read_text()), self.record
+            BaseModelReport.model_validate_json(self.report.read_text()),
+            self.records_file,
         )
 
 
