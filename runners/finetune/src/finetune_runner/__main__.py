@@ -220,6 +220,11 @@ class FinetuneMLXRunner(FinetuneRunner):
         )
         logging.info("Publishing complete - fused model uploaded to the build bucket.")
 
+    def _discard(self, trainer: MLXLoRATrainer) -> None:
+        trainer.cleanup()
+        if self.spec_out:
+            Path(self.spec_out).unlink(missing_ok=True)
+
     def _guarded(
         self,
         trainer: MLXLoRATrainer,
@@ -229,7 +234,11 @@ class FinetuneMLXRunner(FinetuneRunner):
         try:
             action(trainer)
         except KeyboardInterrupt:
-            trainer.cleanup()
+            self._discard(trainer)
+            raise
+        except Exception:
+            if not trainer.has_adapter():
+                self._discard(trainer)
             raise
         else:
             if delete_on_success:

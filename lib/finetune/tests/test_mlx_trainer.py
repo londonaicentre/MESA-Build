@@ -416,6 +416,37 @@ class TestTrain:
         assert train_mocks.subprocess_run.call_count == 2
 
 
+@pytest.mark.integration
+class TestHasAdapter:
+    @pytest.fixture
+    def trainer(
+        self, tmp_path: Path, make_mlx_trainer: MLXTrainerFactory
+    ) -> MLXLoRATrainer:
+        trainer: MLXLoRATrainer = make_mlx_trainer(work_dir=str(tmp_path))
+        Path(trainer.adapter_dir).mkdir(parents=True)
+        return trainer
+
+    def test_has_adapter_no_adapter_returns_false(
+        self, trainer: MLXLoRATrainer
+    ) -> None:
+        (Path(trainer.adapter_dir) / "adapter_config.json").touch()
+        assert not trainer.has_adapter()
+
+    def test_has_adapter_missing_folder_returns_false(
+        self, make_mlx_trainer: MLXTrainerFactory, tmp_path: Path
+    ) -> None:
+        assert not make_mlx_trainer(work_dir=str(tmp_path)).has_adapter()
+
+    @pytest.mark.parametrize(
+        "name", ["adapters.safetensors", "0000100_adapters.safetensors"]
+    )
+    def test_has_adapter_final_or_checkpoint_returns_true(
+        self, trainer: MLXLoRATrainer, name: str
+    ) -> None:
+        (Path(trainer.adapter_dir) / name).touch()
+        assert trainer.has_adapter()
+
+
 class TestLatestCheckpoint:
     @pytest.fixture
     def trainer(

@@ -224,18 +224,23 @@ class TestGuarded:
         runner._guarded(trainer, lambda _: None, False)
         trainer.cleanup.assert_not_called()
 
-    def test_cancel_deletes_and_reraises(self, runner: FinetuneMLXRunner) -> None:
+    def test_cancel_deletes_and_reraises(self, mocker: MockerFixture) -> None:
+        unlink: MagicMock = mocker.patch("finetune_runner.__main__.Path.unlink")
         trainer: MagicMock = MagicMock()
 
         def _cancel(_: MLXLoRATrainer) -> None:
             raise KeyboardInterrupt
 
         with pytest.raises(KeyboardInterrupt):
-            runner._guarded(trainer, _cancel, False)
+            _runner(train=True, spec_out="spec.json")._guarded(trainer, _cancel, False)
         trainer.cleanup.assert_called_once()
+        unlink.assert_called_once_with(missing_ok=True)
 
-    def test_error_keeps_and_propagates(self, runner: FinetuneMLXRunner) -> None:
+    def test_error_with_adapter_keeps_and_propagates(
+        self, runner: FinetuneMLXRunner
+    ) -> None:
         trainer: MagicMock = MagicMock()
+        trainer.has_adapter.return_value = True
 
         def _fail(_: MLXLoRATrainer) -> None:
             raise ValueError("boom")
@@ -243,6 +248,36 @@ class TestGuarded:
         with pytest.raises(ValueError):
             runner._guarded(trainer, _fail, True)
         trainer.cleanup.assert_not_called()
+
+    def test_error_without_adapter_deletes_and_propagates(
+        self, mocker: MockerFixture
+    ) -> None:
+        unlink: MagicMock = mocker.patch("finetune_runner.__main__.Path.unlink")
+        trainer: MagicMock = MagicMock()
+        trainer.has_adapter.return_value = False
+
+        def _fail(_: MLXLoRATrainer) -> None:
+            raise ValueError("boom")
+
+        with pytest.raises(ValueError):
+            _runner(train=True, spec_out="spec.json")._guarded(trainer, _fail, False)
+        trainer.cleanup.assert_called_once()
+        unlink.assert_called_once_with(missing_ok=True)
+
+    def test_error_without_adapter_or_spec_out_deletes_folder_only(
+        self, runner: FinetuneMLXRunner, mocker: MockerFixture
+    ) -> None:
+        unlink: MagicMock = mocker.patch("finetune_runner.__main__.Path.unlink")
+        trainer: MagicMock = MagicMock()
+        trainer.has_adapter.return_value = False
+
+        def _fail(_: MLXLoRATrainer) -> None:
+            raise ValueError("boom")
+
+        with pytest.raises(ValueError):
+            runner._guarded(trainer, _fail, True)
+        trainer.cleanup.assert_called_once()
+        unlink.assert_not_called()
 
 
 class TestCliCmd:
