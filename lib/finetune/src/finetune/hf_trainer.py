@@ -203,17 +203,13 @@ class HuggingFaceLoRATrainer(LoRATrainer):
         from transformers import AutoModelForCausalLM, AutoTokenizer
         from peft import PeftModel
 
-        base = AutoModelForCausalLM.from_pretrained(
-            self.base_model, torch_dtype="auto", trust_remote_code=True
-        )
+        base = AutoModelForCausalLM.from_pretrained(self.base_model)
         model = PeftModel.from_pretrained(
             base, source_folder, autocast_adapter_dtype=False
         )
         merged = model.merge_and_unload()
         merged.save_pretrained(target_folder, safe_serialization=True)
-        tokenizer = AutoTokenizer.from_pretrained(  # type: ignore[no-untyped-call]
-            self.base_model, trust_remote_code=True
-        )
+        tokenizer = AutoTokenizer.from_pretrained(self.base_model)  # type: ignore[no-untyped-call]
         tokenizer.save_pretrained(target_folder)
         return True
 
