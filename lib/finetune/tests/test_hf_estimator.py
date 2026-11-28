@@ -21,6 +21,7 @@ EXPECTED_HYPERPARAMETERS = {
     "lora_target_modules": "q_proj,k_proj",
     "per_device_train_batch_size": 4,
     "max_seq_length": 2048,
+    "revision": "qux",
 }
 
 

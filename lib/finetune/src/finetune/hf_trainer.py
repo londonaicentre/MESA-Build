@@ -62,7 +62,9 @@ class HuggingFaceLoRATrainer(LoRATrainer):
             model_name,
             description,
         )
-        self.hyperparameters = self.config.to_hf_hyperparameters()
+        self.hyperparameters = self.config.to_hf_hyperparameters() | {
+            "revision": self.base_model_revision
+        }
         self.instance_type = instance_type
         self.instance_count = instance_count
         self.transformers_version = transformers_version
