@@ -774,7 +774,7 @@ dev = [
 
 [[package]]
 name = "londonaicentre-mesa-utils"
-version = "2.2.0"
+version = "2.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "boto3" },
@@ -816,7 +816,7 @@ requires-dist = [
     { name = "bs4", specifier = ">=0.0.2" },
     { name = "google-genai", specifier = ">=2.34.0" },
     { name = "httpx", specifier = ">=0.28.1" },
-    { name = "huggingface-hub", specifier = ">=2.4.0" },
+    { name = "huggingface-hub", specifier = ">=1.4.0" },
     { name = "londonaicentre-mesa-types", editable = "../types" },
     { name = "markdown", specifier = ">=3.10" },
     { name = "openai", specifier = ">=3.45.0" },

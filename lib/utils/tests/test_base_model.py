@@ -54,36 +54,27 @@ class TestFetch:
 
 
 @pytest.mark.integration
-class TestDownload:
-    def test_download_cached_revision_returns_snapshot_folder(
-        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-    ) -> None:
-        revision: str = "0123456789abcdef0123456789abcdef01234567"
-        monkeypatch.setattr(constants, "HF_HUB_CACHE", str(tmp_path))
-        monkeypatch.setattr(constants, "HF_HUB_OFFLINE", True)
-        snapshot: Path = tmp_path / "models--foo--bar" / "snapshots" / revision
-        snapshot.mkdir(parents=True)
-
-        assert BaseModelFilesFixture.download("foo/bar", revision) == snapshot
-
-
-@pytest.mark.integration
-class TestVerify:
+class TestHub:
     __REPO_ID: Final = "hf-internal-testing/tiny-random-LlamaForCausalLM"
     __REVISION: Final = "9fb191250dd56d0ba7ec9785a025ed29c03d5998"
 
     @pytest.fixture
     def snapshot(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
         monkeypatch.setattr(constants, "HF_HUB_CACHE", str(tmp_path))
-        return BaseModelFilesFixture.download(
-            TestVerify.__REPO_ID, TestVerify.__REVISION
+        return BaseModelFilesFixture.download(TestHub.__REPO_ID, TestHub.__REVISION)
+
+    def test_download_revision_returns_snapshot_folder(
+        self, snapshot: Path, tmp_path: Path
+    ) -> None:
+        assert snapshot == (
+            tmp_path
+            / "models--hf-internal-testing--tiny-random-LlamaForCausalLM"
+            / "snapshots"
+            / TestHub.__REVISION
         )
 
     def test_verify_untouched_snapshot_returns_empty(self, snapshot: Path) -> None:
-        assert (
-            BaseModelFilesFixture.verify(TestVerify.__REPO_ID, TestVerify.__REVISION)
-            == []
-        )
+        assert BaseModelFilesFixture.verify(TestHub.__REPO_ID, TestHub.__REVISION) == []
 
     def test_verify_changed_and_extra_files_returns_their_paths(
         self, snapshot: Path
@@ -92,9 +83,7 @@ class TestVerify:
         (snapshot / "config.json").write_text("{}")
         (snapshot / "foo.py").write_text("")
 
-        assert BaseModelFilesFixture.verify(
-            TestVerify.__REPO_ID, TestVerify.__REVISION
-        ) == [
+        assert BaseModelFilesFixture.verify(TestHub.__REPO_ID, TestHub.__REVISION) == [
             "config.json",
             "foo.py",
         ]
