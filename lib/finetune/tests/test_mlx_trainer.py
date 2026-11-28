@@ -185,6 +185,7 @@ class TestConstructor:
 class TestPrepareData:
     # Delegates to TrainingDataHandler.prepare, records num_samples from the line count, and
     # returns the local data dir. TrainingDataHandler/Path/line-count mocked.
+    @pytest.mark.usefixtures("fetched_base_model")
     def test_calls_training_data_handler_prepare(
         self, prepare_data_mocks: PrepareDataMocks, make_mlx_trainer: MLXTrainerFactory
     ) -> None:
@@ -199,7 +200,7 @@ class TestPrepareData:
             schema=trainer.schema,
             prompt_builder=trainer.prompt_builder,
             training_batch_names=["batch-a"],
-            base_model="baz",
+            base_model="/foo/baz",
             max_seq_length=2048,
             bucket="foo-bar",
             s3_prefix="trainingdata",
@@ -210,6 +211,7 @@ class TestPrepareData:
             shuffle=True,
         )
 
+    @pytest.mark.usefixtures("fetched_base_model")
     def test_sets_num_samples_from_line_count(
         self, prepare_data_mocks: PrepareDataMocks, make_mlx_trainer: MLXTrainerFactory
     ) -> None:
@@ -217,6 +219,7 @@ class TestPrepareData:
         trainer.prepare_data()
         assert trainer.num_samples == 3
 
+    @pytest.mark.usefixtures("fetched_base_model")
     def test_returns_data_dir(
         self, prepare_data_mocks: PrepareDataMocks, make_mlx_trainer: MLXTrainerFactory
     ) -> None:
@@ -241,6 +244,7 @@ class TestWriteConfig:
         with pytest.raises(ValueError, match="prepare_data must run before"):
             trainer._write_config("data/dir")
 
+    @pytest.mark.usefixtures("fetched_base_model")
     def test_injects_data_and_adapter_path(
         self,
         tmp_path: Path,
@@ -254,9 +258,11 @@ class TestWriteConfig:
         trainer._write_config(f"{tmp_path}/foo/data")
         write_config_mocks.to_mlx_config.assert_called_once_with(5)
         dumped = write_config_mocks.yaml.call_args[0][0]
+        assert dumped["model"] == "/foo/baz"
         assert dumped["data"] == f"{tmp_path}/foo/data"
         assert dumped["adapter_path"] == trainer.adapter_dir
 
+    @pytest.mark.usefixtures("fetched_base_model")
     def test_returns_resolved_config_path(
         self,
         tmp_path: Path,
@@ -607,6 +613,7 @@ class TestFuse:
         assert make_mlx_trainer().fuse("target")
         subprocess_run.assert_not_called()
 
+    @pytest.mark.usefixtures("fetched_base_model")
     def test_calls_mlx_lm_fuse(
         self,
         subprocess_run: MagicMock,
@@ -620,7 +627,7 @@ class TestFuse:
             [
                 "mlx_lm.fuse",
                 "--model",
-                "baz",
+                "/foo/baz",
                 "--adapter-path",
                 trainer.adapter_dir,
                 "--save-path",

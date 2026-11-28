@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+from mesa_types.base_model import BaseModelRecords
 from pytest_mock import MockerFixture
 
 from conftest import BaseTrainerFactory, LoRATrainerFixture, PromptBuilderFixture
@@ -23,6 +24,53 @@ def model_card() -> MagicMock:
     mock.model_identifier = "foo_1_2_3"
     mock.to_yaml_bytes.return_value = b"bar"
     return mock
+
+
+class TestBaseModel:
+    def test_init_recorded_base_model_stores_revision(
+        self, make_base_trainer: BaseTrainerFactory
+    ) -> None:
+        assert make_base_trainer().base_model_revision == "qux"
+
+    def test_init_unrecorded_base_model_raises(
+        self, base_model_records: MagicMock, make_base_trainer: BaseTrainerFactory
+    ) -> None:
+        base_model_records.return_value = BaseModelRecords(models={})
+
+        with pytest.raises(ValueError, match="baz is not a checked base model"):
+            make_base_trainer()
+
+    def test_fetch_base_model_first_call_fetches_recorded_revision(
+        self, mocker: MockerFixture, make_base_trainer: BaseTrainerFactory
+    ) -> None:
+        fetch: MagicMock = mocker.patch(
+            "finetune.trainer.BaseModelFiles.fetch", return_value=Path("/foo/baz")
+        )
+
+        assert make_base_trainer().fetch_base_model() == "/foo/baz"
+        fetch.assert_called_once_with("baz", "qux")
+
+    def test_fetch_base_model_later_calls_reuse_folder(
+        self, mocker: MockerFixture, make_base_trainer: BaseTrainerFactory
+    ) -> None:
+        fetch: MagicMock = mocker.patch(
+            "finetune.trainer.BaseModelFiles.fetch", return_value=Path("/foo/baz")
+        )
+        base_trainer: LoRATrainerFixture = make_base_trainer()
+        base_trainer.fetch_base_model()
+
+        assert base_trainer.fetch_base_model() == "/foo/baz"
+        fetch.assert_called_once()
+
+    @pytest.mark.integration
+    def test_load_base_model_records_package_record_returns_records(
+        self, mocker: MockerFixture, base_model_records: MagicMock
+    ) -> None:
+        mocker.stop(base_model_records)
+
+        assert isinstance(
+            LoRATrainerFixture.load_base_model_records(), BaseModelRecords
+        )
 
 
 class TestMakeJobId:
@@ -115,6 +163,7 @@ class TestBuildModelCard:
 
 
 class TestPrepareTrainingData:
+    @pytest.mark.usefixtures("fetched_base_model")
     def test_prepare_training_data_delegates(
         self, mocker: MockerFixture, make_base_trainer: BaseTrainerFactory
     ) -> None:
@@ -130,7 +179,7 @@ class TestPrepareTrainingData:
             schema=trainer.schema,
             prompt_builder=trainer.prompt_builder,
             training_batch_names=["batch-a"],
-            base_model="baz",
+            base_model="/foo/baz",
             max_seq_length=2048,
             bucket="foo-bar",
             s3_prefix="trainingdata",

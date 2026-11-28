@@ -21,6 +21,7 @@ EXPECTED_HYPERPARAMETERS = {
     "lora_target_modules": "q_proj,k_proj",
     "per_device_train_batch_size": 4,
     "max_seq_length": 2048,
+    "revision": "qux",
 }
 
 
@@ -179,6 +180,7 @@ class TestConstructor:
 class TestPrepareData:
     # Stages training data to S3: delegates to TrainingDataHandler.prepare, uploads via AWS with
     # the right kwargs, and returns the s3:// input path. TrainingDataHandler/AWS/datetime mocked.
+    @pytest.mark.usefixtures("fetched_base_model")
     def test_prepare_data_calls_training_data_handler_prepare(
         self, prepare_data_mocks: PrepareDataMocks, make_trainer: TrainerFactory
     ) -> None:
@@ -191,7 +193,7 @@ class TestPrepareData:
             schema=trainer.schema,
             prompt_builder=trainer.prompt_builder,
             training_batch_names=["20260101-120000_corge-quux"],
-            base_model="baz",
+            base_model="/foo/baz",
             max_seq_length=2048,
             bucket="foo-bar",
             s3_prefix="trainingdata",
@@ -200,6 +202,7 @@ class TestPrepareData:
             shuffle=True,
         )
 
+    @pytest.mark.usefixtures("fetched_base_model")
     def test_prepare_data_calls_aws_upload_file(
         self, prepare_data_mocks: PrepareDataMocks, make_trainer: TrainerFactory
     ) -> None:
@@ -215,6 +218,7 @@ class TestPrepareData:
             path="jobs/train/20260101-120000-foo/input",
         )
 
+    @pytest.mark.usefixtures("fetched_base_model")
     def test_prepare_data_returns_s3_path(
         self, prepare_data_mocks: PrepareDataMocks, make_trainer: TrainerFactory
     ) -> None:

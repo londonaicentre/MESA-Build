@@ -8,8 +8,11 @@ import tarfile
 import textwrap
 from pathlib import Path
 from typing import Any, Protocol
+from unittest.mock import MagicMock
 
 import pytest
+from mesa_types.base_model import BaseModelRecords
+from pytest_mock import MockerFixture
 
 from finetune.hf_trainer import HuggingFaceLoRATrainer
 from finetune.mlx_trainer import MLXLoRATrainer
@@ -61,6 +64,13 @@ class LoRATrainerFixture(LoRATrainer):
 
     def make_job_id(self, description: str) -> str:
         return self._make_job_id(description)
+
+    @staticmethod
+    def load_base_model_records() -> BaseModelRecords:
+        return LoRATrainer._load_base_model_records()
+
+    def fetch_base_model(self) -> str:
+        return self._fetch_base_model()
 
     def prepare_training_data(self, output_file: str) -> str:
         return self._prepare_training_data(output_file)
@@ -212,3 +222,19 @@ def make_base_trainer(config_path: str) -> BaseTrainerFactory:
         return LoRATrainerFixture(**kwargs)
 
     return _make
+
+
+@pytest.fixture(autouse=True)
+def base_model_records(mocker: MockerFixture) -> MagicMock:
+    return mocker.patch.object(
+        LoRATrainer,
+        "_load_base_model_records",
+        return_value=BaseModelRecords(models={"baz": "qux"}),
+    )
+
+
+@pytest.fixture
+def fetched_base_model(mocker: MockerFixture) -> MagicMock:
+    return mocker.patch.object(
+        LoRATrainer, "_fetch_base_model", return_value="/foo/baz"
+    )
