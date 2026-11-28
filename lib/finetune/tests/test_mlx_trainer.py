@@ -48,12 +48,22 @@ class RunMocks:
 
 
 @dataclass
-class PostProcessMocks:
+class FuseModelMocks:
     path: MagicMock
     fuse: MagicMock
     convert: MagicMock
-    upload_model_folder: MagicMock
-    archive_and_upload: MagicMock
+
+
+@dataclass
+class PublishMocks:
+    _upload_model_folder: MagicMock
+    _archive_and_upload: MagicMock
+
+
+@dataclass
+class PostProcessMocks:
+    fuse_model: MagicMock
+    publish: MagicMock
 
 
 @dataclass
@@ -111,13 +121,27 @@ def run_mocks(mocker: MockerFixture) -> RunMocks:
 
 
 @pytest.fixture
-def post_process_mocks(mocker: MockerFixture) -> PostProcessMocks:
-    return PostProcessMocks(
+def fuse_model_mocks(mocker: MockerFixture) -> FuseModelMocks:
+    return FuseModelMocks(
         mocker.patch("finetune.mlx_trainer.Path"),
-        mocker.patch.object(MLXLoRATrainer, "fuse"),
-        mocker.patch.object(MLXLoRATrainer, "convert"),
+        mocker.patch.object(MLXLoRATrainer, "fuse", return_value=True),
+        mocker.patch.object(MLXLoRATrainer, "convert", return_value=True),
+    )
+
+
+@pytest.fixture
+def publish_mocks(mocker: MockerFixture) -> PublishMocks:
+    return PublishMocks(
         mocker.patch.object(LoRATrainer, "_upload_model_folder"),
         mocker.patch.object(LoRATrainer, "_archive_and_upload"),
+    )
+
+
+@pytest.fixture
+def post_process_mocks(mocker: MockerFixture) -> PostProcessMocks:
+    return PostProcessMocks(
+        mocker.patch.object(MLXLoRATrainer, "fuse_model"),
+        mocker.patch.object(MLXLoRATrainer, "publish"),
     )
 
 
@@ -699,93 +723,121 @@ class TestSerialise:
         assert rebuilt.num_samples is None
 
 
-class TestPostProcess:
-    # Orchestration + branch coverage: fuse->(convert?)->upload ordering, fuse/convert failures
-    # raise, the quantize opt-in for convert, and the push_public opt-in. fuse/convert/upload mocked.
-    def test_calls_fuse_and_upload(
+class TestFuseModel:
+    def test_fuse_model_fused_returns_target_folder(
         self,
-        post_process_mocks: PostProcessMocks,
+        fuse_model_mocks: FuseModelMocks,
         model_card: MagicMock,
         make_mlx_trainer: MLXTrainerFactory,
     ) -> None:
-        post_process_mocks.fuse.return_value = True
-        make_mlx_trainer(
-            aws_config={"bucket": "baz", "region": "qux", "role": "x"}
-        ).post_process(model_card)
-        post_process_mocks.fuse.assert_called_once()
-        post_process_mocks.upload_model_folder.assert_called_once_with(
-            str(post_process_mocks.path.return_value), model_card
+        assert make_mlx_trainer().fuse_model(model_card) == str(
+            fuse_model_mocks.path.return_value
+        )
+        fuse_model_mocks.fuse.assert_called_once_with(
+            str(fuse_model_mocks.path.return_value)
         )
 
-    def test_fuse_fails_raises_value_error(
+    def test_fuse_model_fused_writes_model_card(
         self,
-        post_process_mocks: PostProcessMocks,
+        fuse_model_mocks: FuseModelMocks,
         model_card: MagicMock,
         make_mlx_trainer: MLXTrainerFactory,
     ) -> None:
-        post_process_mocks.fuse.return_value = False
+        make_mlx_trainer().fuse_model(model_card)
+        fuse_model_mocks.path.return_value.__truediv__.assert_called_once_with(
+            "model_card.yml"
+        )
+        fuse_model_mocks.path.return_value.__truediv__.return_value.write_bytes.assert_called_once_with(
+            model_card.to_yaml_bytes.return_value
+        )
+
+    def test_fuse_model_fuse_fails_raises_value_error(
+        self,
+        fuse_model_mocks: FuseModelMocks,
+        model_card: MagicMock,
+        make_mlx_trainer: MLXTrainerFactory,
+    ) -> None:
+        fuse_model_mocks.fuse.return_value = False
         with pytest.raises(ValueError, match="fusing with base model failed"):
-            make_mlx_trainer().post_process(model_card)
+            make_mlx_trainer().fuse_model(model_card)
 
-    def test_no_quantize_does_not_convert(
+    def test_fuse_model_no_quantize_does_not_convert(
         self,
-        post_process_mocks: PostProcessMocks,
+        fuse_model_mocks: FuseModelMocks,
         model_card: MagicMock,
         make_mlx_trainer: MLXTrainerFactory,
     ) -> None:
-        post_process_mocks.fuse.return_value = True
-        make_mlx_trainer(quantize=None).post_process(model_card)
-        post_process_mocks.convert.assert_not_called()
+        make_mlx_trainer(quantize=None).fuse_model(model_card)
+        fuse_model_mocks.convert.assert_not_called()
 
-    def test_quantize_calls_convert(
+    def test_fuse_model_quantize_calls_convert(
         self,
-        post_process_mocks: PostProcessMocks,
+        fuse_model_mocks: FuseModelMocks,
         model_card: MagicMock,
         make_mlx_trainer: MLXTrainerFactory,
     ) -> None:
-        post_process_mocks.fuse.return_value = True
-        post_process_mocks.convert.return_value = True
-        make_mlx_trainer(quantize="q4").post_process(model_card)
-        post_process_mocks.convert.assert_called_once()
+        make_mlx_trainer(quantize="q4").fuse_model(model_card)
+        fuse_model_mocks.convert.assert_called_once()
 
-    def test_convert_fails_raises_value_error(
+    def test_fuse_model_convert_fails_raises_value_error(
         self,
-        post_process_mocks: PostProcessMocks,
+        fuse_model_mocks: FuseModelMocks,
         model_card: MagicMock,
         make_mlx_trainer: MLXTrainerFactory,
     ) -> None:
-        post_process_mocks.fuse.return_value = True
-        post_process_mocks.convert.return_value = False
+        fuse_model_mocks.convert.return_value = False
         with pytest.raises(ValueError, match="converting to MLX format failed"):
-            make_mlx_trainer(quantize="q4").post_process(model_card)
+            make_mlx_trainer(quantize="q4").fuse_model(model_card)
 
-    def test_default_does_not_push_public(
+
+class TestPublish:
+    def test_publish_default_uploads_target_folder(
         self,
-        post_process_mocks: PostProcessMocks,
+        publish_mocks: PublishMocks,
         model_card: MagicMock,
         make_mlx_trainer: MLXTrainerFactory,
     ) -> None:
-        post_process_mocks.fuse.return_value = True
-        make_mlx_trainer().post_process(model_card)
-        post_process_mocks.archive_and_upload.assert_not_called()
+        trainer: MLXLoRATrainer = make_mlx_trainer()
+        trainer.publish(model_card)
+        publish_mocks._upload_model_folder.assert_called_once_with(
+            trainer.target_dir, model_card
+        )
+        publish_mocks._archive_and_upload.assert_not_called()
 
-    def test_push_public_calls_archive_and_upload(
+    def test_publish_push_public_calls_archive_and_upload(
         self,
-        post_process_mocks: PostProcessMocks,
+        publish_mocks: PublishMocks,
         model_card: MagicMock,
         make_mlx_trainer: MLXTrainerFactory,
     ) -> None:
-        post_process_mocks.fuse.return_value = True
-        make_mlx_trainer(
+        trainer: MLXLoRATrainer = make_mlx_trainer(
             model_name="grault",
             aws_config={"bucket": "baz", "region": "qux", "role": "x"},
-        ).post_process(model_card, push_public=True)
-        post_process_mocks.archive_and_upload.assert_called_once_with(
+        )
+        trainer.publish(model_card, True)
+        publish_mocks._archive_and_upload.assert_called_once_with(
             "qux",
-            Path(str(post_process_mocks.path.return_value)),
+            Path(trainer.target_dir),
             "grault",
             model_card.model_identifier,
             model_card.to_yaml_bytes.return_value,
             "aicentre-nlpteam-mesa-public",
             False,
         )
+
+
+class TestPostProcess:
+    def test_post_process_model_card_fuses_then_publishes(
+        self,
+        post_process_mocks: PostProcessMocks,
+        model_card: MagicMock,
+        make_mlx_trainer: MLXTrainerFactory,
+    ) -> None:
+        manager: MagicMock = MagicMock()
+        manager.attach_mock(post_process_mocks.fuse_model, "fuse_model")
+        manager.attach_mock(post_process_mocks.publish, "publish")
+        make_mlx_trainer().post_process(model_card, True)
+        assert manager.mock_calls == [
+            call.fuse_model(model_card),
+            call.publish(model_card, True),
+        ]

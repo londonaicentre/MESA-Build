@@ -59,6 +59,13 @@ class FinetuneRunner(BaseSettings):
         description="Train only; write the serialised trainer spec to --spec-out",
     )
     post_process: bool = Field(False, description="Post-process only; requires --spec")
+    fuse: bool = Field(
+        False,
+        description="Fuse only, keeping the working folder and printing the fused model's folder; requires --spec",
+    )
+    publish: bool = Field(
+        False, description="Publish an already fused model only; requires --spec"
+    )
     resume: bool = Field(
         False,
         description="Resume a crashed job from its latest checkpoint; requires --spec (and --spec-out when resuming a --train step)",
@@ -72,7 +79,7 @@ class FinetuneRunner(BaseSettings):
     )
     push_public: bool = Field(
         False,
-        description="Also push the merged model to the public model registry during post-processing",
+        description="Also push the merged model to the public model registry when publishing",
     )
     major: CliSuppress[int] = 0
     minor: CliSuppress[int] = 0
@@ -101,13 +108,15 @@ class FinetuneRunner(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_stage(self) -> Self:
-        assert not (self.train and self.post_process), (
-            "pass at most one of --train / --post-process"
+        assert sum((self.train, self.post_process, self.fuse, self.publish)) <= 1, (
+            "pass at most one of --train / --post-process / --fuse / --publish"
         )
-        assert not (self.post_process and self.resume), (
-            "pass at most one of --post-process / --resume"
+        assert not (self.resume and (self.post_process or self.fuse or self.publish)), (
+            "pass at most one of --post-process / --fuse / --publish / --resume"
         )
         assert self.spec or not self.post_process, "--post-process requires --spec"
+        assert self.spec or not self.fuse, "--fuse requires --spec"
+        assert self.spec or not self.publish, "--publish requires --spec"
         assert self.spec or not self.resume, "--resume requires --spec"
         assert self.spec_out or not self.train, "--train requires --spec-out"
         return self
@@ -197,6 +206,20 @@ class FinetuneMLXRunner(FinetuneRunner):
             "Post-processing complete - merged model uploaded to the build bucket."
         )
 
+    def _fuse(self, trainer: MLXLoRATrainer) -> None:
+        print(
+            trainer.fuse_model(
+                trainer.build_model_card(self.major, self.minor, self.patch)
+            )
+        )
+
+    def _publish(self, trainer: MLXLoRATrainer) -> None:
+        trainer.publish(
+            trainer.build_model_card(self.major, self.minor, self.patch),
+            self.push_public,
+        )
+        logging.info("Publishing complete - fused model uploaded to the build bucket.")
+
     def _guarded(
         self,
         trainer: MLXLoRATrainer,
@@ -223,6 +246,10 @@ class FinetuneMLXRunner(FinetuneRunner):
             )
         elif self.post_process:
             self._guarded(MLXLoRATrainer.from_json(self.spec), self._post_process, True)
+        elif self.fuse:
+            self._guarded(MLXLoRATrainer.from_json(self.spec), self._fuse, False)
+        elif self.publish:
+            self._guarded(MLXLoRATrainer.from_json(self.spec), self._publish, True)
         elif self.train:
             self._guarded(self._make_trainer(), self._train, False)
         else:
