@@ -1,11 +1,12 @@
-# Contributing to MESA-Build
+# Contributing to MESA
 
-Everyone is welcome to contribute suggestions to MESA-Build (bug reports, feature ideas and documentation fixes), and maintainers also contribute code through the workflow under [Development](#development).
-MESA-Build is developed for the MESA team's own use, so suggestions are considered but may not get a quick response.
+This guide covers MESA-Build and every other MESA repository, each of which links to it from its own contributing guide.
+Everyone is welcome to contribute suggestions to MESA (bug reports, feature ideas and documentation fixes), and maintainers also contribute code through the workflow under [Development](#development).
+Note that MESA-Build and some other repos like it are developed for the MESA team's own use, so suggestions are considered but may not get a quick response.
 
 ## Ways to contribute
 
-Open an issue on [londonaicentre/MESA-Build](https://github.com/londonaicentre/MESA-Build/issues) to report a bug, suggest a feature or point out a documentation problem.
+Open an issue on the repository a suggestion concerns (e.g. [londonaicentre/MESA-Build](https://github.com/londonaicentre/MESA-Build/issues)) to report a bug, suggest a feature or point out a documentation problem.
 A suggestion describes the change in words or pseudocode, as the licence grants no right to modify the software.
 
 ## What happens to code you share
@@ -31,7 +32,7 @@ Leading the work means the practice [VibeCert](https://vibecert.github.io) score
 
 ## Reporting a bug
 
-A bug report gives the version in use, what was done, what was expected and what happened instead.
+A bug report gives the version in use (or the commit, for a repository without releases), what was done, what was expected and what happened instead.
 
 ## Suggesting a feature
 
@@ -43,7 +44,7 @@ A security vulnerability is reported by email to <gstt.ai-centre@nhs.net>, never
 
 ## Credit
 
-A suggestion that is implemented is credited by GitHub handle in the pull request that implements it, in the release notes and in an Acknowledgements section of the README.
+A suggestion that is implemented is credited by GitHub handle in the pull request that implements it, in the release notes (for a repository with releases) and in an Acknowledgements section of the README.
 To be left out, say so on the issue.
 
 ## Conduct
@@ -54,29 +55,29 @@ Be respectful and constructive, as maintainers may hide or close anything that i
 
 ### Setup
 
-Each package (e.g. `lib/utils` or `schemas/oncoschema`) is its own uv project, set up from its folder:
-
-```sh
-uv sync
-```
+A repository, or each package in a repository with several (e.g. MESA-Build's `lib/utils`), is a uv project, set up from its folder with `uv sync` and any further steps its README gives (e.g. a submodule or dependency group).
 
 ### Tests and checks
 
-Each package's workflow (`.github/workflows/<package>-test.yml`) runs its checks (linting with `ruff`, type checking with `mypy` or `ty`, and its tests with `pytest`), and every change passes those of the packages it touches.
-A test sits in the package's `tests/`, in a file named `test_<module name>.py`.
+Every change passes the checks its repository's workflows run, such as linting and formatting (`ruff`), type checking (`ty`, or `mypy` in some MESA packages) and tests (`pytest`), and a repository with a `Makefile` runs them with `make test`.
+A test sits in the project's `tests/`, in a file named `test_<module name>.py`.
+
+### Notebooks
+
+A notebook is committed with every cell's output cleared, which the `nbstripout` filter in a repository's `.gitattributes` does on commit once `uv run nbstripout --install` has set it up in the clone.
 
 ### Workflow
 
 Each change starts from an issue and is made on a branch named after its change (e.g. `feat/add-foo` for `feat: add foo`).
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0-beta.4/) (`<type>(<optional scope>): <description>`), in lower case with a subject of at most 50 characters, scoped to the package they change (e.g. `fix(utils): ...`, or `schemas` for a schema).
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0-beta.4/) (`<type>(<optional scope>): <description>`), in lower case with a subject of at most 50 characters, and are scoped to the package they change in a repository with several (e.g. `fix(utils): ...`).
 A pull request targets `main`, has a title in the same form, references its issue (e.g. `Closes #12`) and is squash merged with GitHub's default message.
 
 ### Versioning and releases
 
-Each package is versioned separately, following [semantic versioning](https://semver.org/): a fix is bumped with `uv version --bump patch`, a feature with `uv version --bump minor` and a breaking change with `uv version --bump major` (or `minor` while the version is `0.y.z`).
-A change to a schema's output (e.g. a renamed field or enum value) is breaking.
-A pull request that changes a published package (`lib/types`, `lib/utils` or a schema under `schemas/`) bumps that package's version from its folder, which a check enforces.
-Merging it tags the release `<package>-v<X.Y.Z>`, publishes the package to PyPI and publishes a GitHub Release with generated notes, to which a maintainer adds a line crediting any suggestion it implements.
+A published package is versioned following [semantic versioning](https://semver.org/): a fix is bumped with `uv version --bump patch`, a feature with `uv version --bump minor` and a breaking change with `uv version --bump major` (or `minor` while the version is `0.y.z`).
+A change that breaks a package's users (e.g. a renamed schema field, or a change to the mesa-runtime client API that MESA-Build and MESA-Docsynth use) is breaking.
+A pull request that changes a published package bumps its version from the package's folder, which a check enforces.
+Merging it tags the release (`v<X.Y.Z>`, or `<package>-v<X.Y.Z>` in a repository with several packages), publishes the package (e.g. to PyPI) and publishes a GitHub Release with generated notes, to which a maintainer adds a line crediting any suggestion it implements.
 
 ### Review
 
