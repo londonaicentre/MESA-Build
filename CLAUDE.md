@@ -1,5 +1,7 @@
 # mesa-build
 
+Changes follow the setup, checks, workflow and versioning in [CONTRIBUTING.md](CONTRIBUTING.md), which this file only adds to.
+
 ## Python versions
 
 Every package must pin its Python version in a `.python-version` file.
