@@ -44,7 +44,11 @@ class LoRATrainer:
         Path("model_card.yml"),
         Path("model_card.yaml"),
     )
-    __REPLACED: Final[tuple[Path, Path, Path]] = (Path("LICENSE.md"), *__MODEL_CARDS)
+    __EXCLUDED: Final[tuple[Path, ...]] = (
+        Path("LICENSE.md"),
+        Path("README.md"),
+        *__MODEL_CARDS,
+    )
 
     def __init__(
         self,
@@ -304,7 +308,7 @@ class LoRATrainer:
         if force or not archive_path.exists():
             with tarfile.open(archive_path, "w:gz") as tar:
                 for item in target_path.iterdir():
-                    if Path(item.name) not in LoRATrainer.__MODEL_CARDS:
+                    if Path(item.name) not in LoRATrainer.__EXCLUDED:
                         tar.add(item, arcname=item.name)
                 LoRATrainer._add_model_card_and_license(tar, model_card_bytes)
         LoRATrainer._upload_archive(region, archive_path, bucket, model_name, force)
@@ -441,7 +445,7 @@ class LoRATrainer:
                 if path in LoRATrainer.__MODEL_CARDS and content is not None:
                     model_cards[path] = content.read()
                     content = io.BytesIO(model_cards[path])
-                if path not in LoRATrainer.__REPLACED:
+                if path not in LoRATrainer.__EXCLUDED:
                     tar.addfile(member, content)
             model_card_bytes: bytes | None = (
                 model_card.to_yaml_bytes()
