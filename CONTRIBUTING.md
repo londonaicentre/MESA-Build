@@ -68,9 +68,11 @@ A notebook is committed with every cell's output cleared, which the `nbstripout`
 
 ### Workflow
 
-Each change starts from an issue and is made on a branch named after its change (e.g. `feat/add-foo` for `feat: add foo`).
+Each change starts from an issue, either an existing one or one opened for the change, which can be a sub-issue of an existing issue when it tackles part of that issue's problem.
+The change is made on a branch named after it (e.g. `feat/add-foo` for `feat: add foo`).
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0-beta.4/) (`<type>(<optional scope>): <description>`), in lower case with a subject of at most 50 characters, and are scoped to the package they change in a repository with several (e.g. `fix(utils): ...`).
-A pull request targets `main`, has a title in the same form, references its issue (e.g. `Closes #12`) and is squash merged with GitHub's default message.
+An issue's title is plain rather than following that convention (e.g. `Add foo export`, or `Foo breaks bar` for a bug).
+A pull request targets `main`, has a title in the same form as a commit message, references its issue (e.g. `Closes #12`) and is squash merged with GitHub's default message.
 
 ### Versioning and releases
 
