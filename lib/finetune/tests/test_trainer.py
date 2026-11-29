@@ -393,6 +393,8 @@ class TestArchiveAndUpload:
         (tmp_path / "foo_1_2_3" / "bar.safetensors").write_bytes(b"baz")
         (tmp_path / "foo_1_2_3" / "model_card.yml").write_bytes(b"qux")
         (tmp_path / "foo_1_2_3" / "model_card.yaml").write_bytes(b"quux")
+        (tmp_path / "foo_1_2_3" / "LICENSE.md").write_bytes(b"corge")
+        (tmp_path / "foo_1_2_3" / "README.md").write_bytes(b"garply")
         return tmp_path / "foo_1_2_3"
 
     @pytest.mark.parametrize(
@@ -586,7 +588,7 @@ class TestRepackageModel:
         )
 
     @pytest.mark.parametrize("license_name", ["LICENSE.md", "./LICENSE.md", None])
-    def test_repackage_model_drops_existing_license_and_card(
+    def test_repackage_model_drops_existing_license_card_and_readme(
         self,
         tmp_path: Path,
         repackage_model_mocks: RepackageModelMocks,
@@ -598,6 +600,7 @@ class TestRepackageModel:
                 "bar.safetensors": b"baz",
                 "model_card.yml": b"qux",
                 "model_card.yaml": b"quux",
+                "README.md": b"garply",
             }
             | ({} if license_name is None else {license_name: b"corge"}),
         )
