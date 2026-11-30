@@ -1277,7 +1277,7 @@ requires-dist = [
     { name = "boto3", specifier = ">=1.41.1" },
     { name = "jsonpath-ng", specifier = ">=1.8.0" },
     { name = "jsonschema", specifier = ">=4.25.1" },
-    { name = "londonaicentre-mesa-runtime", specifier = ">=0.8.0" },
+    { name = "londonaicentre-mesa-runtime", specifier = ">=0.11.0" },
     { name = "londonaicentre-mesa-types", editable = "../../lib/types" },
     { name = "londonaicentre-mesa-utils", editable = "../../lib/utils" },
     { name = "pydantic-settings", specifier = ">=2.12.0" },
