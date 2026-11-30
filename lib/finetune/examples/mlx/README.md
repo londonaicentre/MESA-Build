@@ -18,7 +18,7 @@ It then runs the full flow end-to-end:
 - fuses the adapter into the base model via `mlx_lm.fuse`,
 - builds a model card and uploads the unpacked merged model to the build bucket.
 
-The merged model is published to the build bucket under `s3://aicentre-nlpteam-mesa-build/models/<model_name>/<model_name>_<major>_<minor>_<patch>/` as individual files (`*.safetensors`, `config.json`, `tokenizer*`, `model_card.yaml`).
+The merged model is published to the build bucket under `s3://aicentre-nlpteam-mesa-build/models/<model_name>/<model_name>_<major>_<minor>_<patch>/` as individual files (`*.safetensors`, `config.json`, `tokenizer*`, `model_card.yml`).
 
 The example passes `push_public=False` to `post_process`. If set `push_public=True`, then this would additionally publish a `.tar.gz` to the public bucket for production runs.
 
@@ -41,5 +41,6 @@ This prepares the data, trains a LoRA adapter locally, fuses it into the base mo
 
 ## License
 
-finetune-mlx-example © 2026 by London AI Centre is licensed under CC BY-NC-ND 4.0.
-To view a copy of this license, visit <https://creativecommons.org/licenses/by-nc-nd/4.0/>
+Copyright 2026 London AI Centre.
+All rights reserved.
+Published for reference only; no license is granted to use, copy or modify this code (see [LICENSE](LICENSE.md)).

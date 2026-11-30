@@ -17,6 +17,7 @@ from trl import SFTTrainer, SFTConfig
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--base_model", type=str, required=True)
+    parser.add_argument("--revision", type=str, required=True)
     parser.add_argument("--num_epochs", type=int, default=3)
     parser.add_argument("--learning_rate", type=float, default=2e-4)
     parser.add_argument("--lora_r", type=int, default=16)
@@ -39,11 +40,12 @@ if __name__ == "__main__":
     print(f"Training samples: {len(dataset)}")
 
     print(f"Loading model/tokenizer: {args.base_model}")
-    tokenizer = AutoTokenizer.from_pretrained(args.base_model)  # type: ignore[no-untyped-call]
+    tokenizer = AutoTokenizer.from_pretrained(args.base_model, revision=args.revision)  # type: ignore[no-untyped-call]
     tokenizer.pad_token = tokenizer.eos_token
 
     model = AutoModelForCausalLM.from_pretrained(
         args.base_model,
+        revision=args.revision,
         torch_dtype="auto",
         device_map="auto",
     )

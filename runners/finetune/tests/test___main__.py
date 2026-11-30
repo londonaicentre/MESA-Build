@@ -95,7 +95,14 @@ class TestValidateStage:
                 {"post_process": True, "resume": True, "spec": "{}"},
                 "at most one of --post-process",
             ),
+            ({"fuse": True, "publish": True}, "at most one of --train"),
+            (
+                {"fuse": True, "resume": True, "spec": "{}"},
+                "at most one of --post-process",
+            ),
             ({"post_process": True}, "--post-process requires --spec"),
+            ({"fuse": True}, "--fuse requires --spec"),
+            ({"publish": True}, "--publish requires --spec"),
             ({"resume": True}, "--resume requires --spec"),
             ({"train": True}, "requires --spec-out"),
         ],
@@ -182,6 +189,30 @@ class TestPostProcess:
         )
 
 
+class TestFuse:
+    def test_fuse_trainer_prints_fused_folder(
+        self, runner: FinetuneMLXRunner, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        trainer: MagicMock = MagicMock()
+        trainer.fuse_model.return_value = "foo/bar"
+        runner._fuse(trainer)
+        trainer.fuse_model.assert_called_once_with(
+            trainer.build_model_card.return_value
+        )
+        assert capsys.readouterr().out == "foo/bar\n"
+
+
+class TestPublish:
+    @pytest.mark.parametrize("push_public", [False, True])
+    def test_publish_trainer_publishes_with_model_card(self, push_public: bool) -> None:
+        trainer: MagicMock = MagicMock()
+        _runner(push_public=push_public)._publish(trainer)
+        trainer.build_model_card.assert_called_once_with(1, 2, 3)
+        trainer.publish.assert_called_once_with(
+            trainer.build_model_card.return_value, push_public
+        )
+
+
 class TestGuarded:
     def test_terminal_success_deletes(self, runner: FinetuneMLXRunner) -> None:
         trainer: MagicMock = MagicMock()
@@ -193,18 +224,23 @@ class TestGuarded:
         runner._guarded(trainer, lambda _: None, False)
         trainer.cleanup.assert_not_called()
 
-    def test_cancel_deletes_and_reraises(self, runner: FinetuneMLXRunner) -> None:
+    def test_cancel_deletes_and_reraises(self, mocker: MockerFixture) -> None:
+        unlink: MagicMock = mocker.patch("finetune_runner.__main__.Path.unlink")
         trainer: MagicMock = MagicMock()
 
         def _cancel(_: MLXLoRATrainer) -> None:
             raise KeyboardInterrupt
 
         with pytest.raises(KeyboardInterrupt):
-            runner._guarded(trainer, _cancel, False)
+            _runner(train=True, spec_out="spec.json")._guarded(trainer, _cancel, False)
         trainer.cleanup.assert_called_once()
+        unlink.assert_called_once_with(missing_ok=True)
 
-    def test_error_keeps_and_propagates(self, runner: FinetuneMLXRunner) -> None:
+    def test_error_with_adapter_keeps_and_propagates(
+        self, runner: FinetuneMLXRunner
+    ) -> None:
         trainer: MagicMock = MagicMock()
+        trainer.has_adapter.return_value = True
 
         def _fail(_: MLXLoRATrainer) -> None:
             raise ValueError("boom")
@@ -212,6 +248,36 @@ class TestGuarded:
         with pytest.raises(ValueError):
             runner._guarded(trainer, _fail, True)
         trainer.cleanup.assert_not_called()
+
+    def test_error_without_adapter_deletes_and_propagates(
+        self, mocker: MockerFixture
+    ) -> None:
+        unlink: MagicMock = mocker.patch("finetune_runner.__main__.Path.unlink")
+        trainer: MagicMock = MagicMock()
+        trainer.has_adapter.return_value = False
+
+        def _fail(_: MLXLoRATrainer) -> None:
+            raise ValueError("boom")
+
+        with pytest.raises(ValueError):
+            _runner(train=True, spec_out="spec.json")._guarded(trainer, _fail, False)
+        trainer.cleanup.assert_called_once()
+        unlink.assert_called_once_with(missing_ok=True)
+
+    def test_error_without_adapter_or_spec_out_deletes_folder_only(
+        self, runner: FinetuneMLXRunner, mocker: MockerFixture
+    ) -> None:
+        unlink: MagicMock = mocker.patch("finetune_runner.__main__.Path.unlink")
+        trainer: MagicMock = MagicMock()
+        trainer.has_adapter.return_value = False
+
+        def _fail(_: MLXLoRATrainer) -> None:
+            raise ValueError("boom")
+
+        with pytest.raises(ValueError):
+            runner._guarded(trainer, _fail, True)
+        trainer.cleanup.assert_called_once()
+        unlink.assert_not_called()
 
 
 class TestCliCmd:
@@ -241,6 +307,20 @@ class TestCliCmd:
         cli.cli_cmd()
         from_json.assert_called_once_with('{"foo": 1}')
         guarded.assert_called_once_with(from_json.return_value, cli._post_process, True)
+
+    def test_fuse_guards_from_spec_without_delete(self, mocker: MockerFixture) -> None:
+        guarded: MagicMock = mocker.patch.object(FinetuneMLXRunner, "_guarded")
+        from_json: MagicMock = mocker.patch.object(MLXLoRATrainer, "from_json")
+        cli: FinetuneMLXRunner = _runner(fuse=True, spec='{"foo": 1}')
+        cli.cli_cmd()
+        guarded.assert_called_once_with(from_json.return_value, cli._fuse, False)
+
+    def test_publish_guards_from_spec_with_delete(self, mocker: MockerFixture) -> None:
+        guarded: MagicMock = mocker.patch.object(FinetuneMLXRunner, "_guarded")
+        from_json: MagicMock = mocker.patch.object(MLXLoRATrainer, "from_json")
+        cli: FinetuneMLXRunner = _runner(publish=True, spec='{"foo": 1}')
+        cli.cli_cmd()
+        guarded.assert_called_once_with(from_json.return_value, cli._publish, True)
 
     def test_resume_guards_resume_with_delete(self, mocker: MockerFixture) -> None:
         guarded: MagicMock = mocker.patch.object(FinetuneMLXRunner, "_guarded")

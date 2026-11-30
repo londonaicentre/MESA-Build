@@ -3,13 +3,13 @@ name = "opnote"
 version = "0.1.0"
 readme = "README.md"
 requires-python = ">=3.13"
-license = "CC-BY-NC-ND-4.0"
+license = "LicenseRef-Proprietary"
 dependencies = [
     "dotenv>=0.9.9",
     "ipykernel>=7.3.0",
     "londonaicentre-mesa-datagen",
     "londonaicentre-opnoteschema",
-    "londonaicentre-mesa-runtime",
+    "londonaicentre-mesa-runtime>=0.8.0",
 ]
 
 [tool.uv.sources]
