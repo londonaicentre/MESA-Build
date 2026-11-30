@@ -8,10 +8,10 @@ Other parts of the MESA family include:
 
 - [**MESA**](https://github.com/londonaicentre/MESA) - tutorials and example notebooks showing end-to-end model development and inference
 - [**MESA-DocSynth**](https://github.com/londonaicentre/MESA-Docsynth) - configuration driven synthetic document generation
-- **MESA-Deploy** - deployment of inference endpoint to local or cloud infrastructure
-- **MESA-Runner** - stateless runtime for deploying models to live infrastructure
+- **MESA-Deploy** - deployment of inference endpoint to [local](https://pypi.org/project/londonaicentre-mesa-local/) or cloud infrastructure
+- [**MESA-Runner**](https://pypi.org/project/londonaicentre-mesa-runner) - stateless runtime for deploying models to live infrastructure
+- [**MESA-Validate**](https://github.com/londonaicentre/MESA-Validate) - simple Python application for HITL validation of MESA model outputs vs source documents
 - **MESA-Ansible** - ansible projects for provisioning entire MESA infrastructure
-- **MESA-Validate** - simple Python application for HITL validation of MESA model outputs vs source documents
 
 ## Overview
 
@@ -22,7 +22,7 @@ MESA-Build is an internal team monorepo for generating training data and fine-tu
 - Model fine-tuning and registration
 - Bedrock integration by default
 
-MESA has an open license for the NHS through Guy's and St. Thomas' Hospitals, permitting use of software framework and developed models without restriction.
+Unless otherwise stated, MESA has an open license for the NHS through Guy's and St. Thomas' Hospitals, permitting use of software framework and developed models without restriction.
 
 ## Repository Structure
 
@@ -81,7 +81,7 @@ Region is `eu-west-2` throughout (default arg in the utils; passed via `aws_conf
 
    ```text
    s3://aicentre-nlpteam-mesa-build/models/<model_name>/<model_name>_<major>_<minor>_<patch>/
-       config.json, *.safetensors, tokenizer*, model_card.yaml      # individual files, no tarball
+       config.json, *.safetensors, tokenizer*, model_card.yml       # individual files, no tarball
    ```
 
    With `push_public=True`, a tarball is additionally pushed to the public bucket:
@@ -106,7 +106,7 @@ Region is `eu-west-2` throughout (default arg in the utils; passed via `aws_conf
 
 [**oncopathschema**](schemas/oncopathschema/src/oncopathschema/schema.py): Histopathology
 
-[**oncoradschema**](schemas/oncoradschema/src/oncoradschema/schema.py): Radiology
+[**oncoradschema**](schemas/oncoradschema/src/oncoradschema/schema.py): Oncology radiology report extraction schema for MESA
 
 [**oncoschema**](schemas/oncoschema/src/oncoschema/schema.py): Oncology extraction schema for MESA
 

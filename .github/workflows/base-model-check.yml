@@ -1,0 +1,90 @@
+name: base model check
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_id:
+        description: Hugging Face repo id of the base model
+        required: true
+        type: string
+      revision:
+        description: Full commit sha of the revision to check
+        required: true
+        type: string
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      REPO_ID: ${{ inputs.repo_id }}
+      REVISION: ${{ inputs.revision }}
+      HF: uvx --from huggingface-hub==2.4.0 hf
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: jlumbroso/free-disk-space@v2
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - name: download model
+        run: $HF download "$REPO_ID" --revision "$REVISION" --local-dir data/model
+      - name: verify model against hub checksums
+        run: |
+          $HF cache verify "$REPO_ID" --revision "$REVISION" --local-dir data/model --fail-on-missing-files --fail-on-extra-files
+          rm -rf data/model/.cache
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_SUMMARY: false
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: runners/basemodelchecker
+          build-contexts: |
+            types=lib/types
+            utils=lib/utils
+          load: true
+          tags: basemodelchecker
+      - name: check model in model jail
+        run: |
+          mkdir -m 777 report
+          docker run --rm --network none -v "$PWD/data/model:/model:ro" -v "$PWD/report:/report" basemodelchecker check --folder /model --repo-id "$REPO_ID" --revision "$REVISION" --report /report/report.json
+      - name: summarise report
+        if: ${{ !cancelled() && hashFiles('report/report.json') != '' }}
+        run: printf '```json\n%s\n```\n' "$(cat report/report.json)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && hashFiles('report/report.json') != '' }}
+        with:
+          name: report
+          path: report/report.json
+
+  record:
+    needs: check
+    runs-on: codebuild-londonaicentre-org-public-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: report
+          path: report
+      - uses: astral-sh/setup-uv@v7
+      - name: record model
+        working-directory: runners/basemodelchecker
+        run: uv run mesa-build-check-base-model record --report ../../report/report.json --records-file ../../lib/finetune/src/finetune/config/base_models.yaml
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          add-paths: lib/finetune/src/finetune/config/base_models.yaml
+          commit-message: "chore(finetune): record base model"
+          branch: chore/finetune/record-base-model
+          title: "chore(finetune): record base model"
+          body: |
+            ### Description
+
+            Record `${{ inputs.repo_id }}` at `${{ inputs.revision }}`, which passed ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}.

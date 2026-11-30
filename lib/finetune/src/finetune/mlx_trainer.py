@@ -159,6 +159,7 @@ class MLXLoRATrainer(LoRATrainer):
                 "prepare_data must run before _write_config (num_samples unset)"
             )
         config = self.config.to_mlx_config(self.num_samples)
+        config["model"] = self._fetch_base_model()
         config["data"] = data_dir
         config["adapter_path"] = self.adapter_dir
 
@@ -177,6 +178,15 @@ class MLXLoRATrainer(LoRATrainer):
             Path to the resolved mlx_lm YAML config.
         """
         return self._write_config(self.prepare_data())
+
+    def has_adapter(self) -> bool:
+        """Check whether training has saved an adapter, as a checkpoint or the final one.
+
+        Returns:
+            bool: True if the adapter folder holds any adapter file.
+
+        """
+        return any(Path(self.adapter_dir).glob("*adapters.safetensors"))
 
     def _latest_checkpoint(self) -> tuple[Path, int] | None:
         # get most recently modified checkpoint file, and extract iteration number from it
@@ -354,7 +364,7 @@ class MLXLoRATrainer(LoRATrainer):
             [
                 "mlx_lm.fuse",
                 "--model",
-                self.base_model,
+                self._fetch_base_model(),
                 "--adapter-path",
                 self.adapter_dir,
                 "--save-path",
@@ -387,17 +397,15 @@ class MLXLoRATrainer(LoRATrainer):
         subprocess.run(cmd, check=True)
         return True
 
-    def post_process(self, model_card: ModelCard, push_public: bool = False) -> None:
-        """Fuse, optionally convert, and upload the fine-tuned model.
-
-        The primary publish target is the build bucket (unpacked, under
-        models/{model_name}/{model_name}_{v}/)
-
-        Set push_public=True to also push tarball to the public bucket.
+    def fuse_model(self, model_card: ModelCard) -> str:
+        """Fuse, optionally convert, and write the model card beside the fused model.
 
         Args:
-            model_card: Model card metadata.
-            push_public: Also upload the public tarball. Defaults to False.
+            model_card (ModelCard): Model card metadata.
+
+        Returns:
+            str: Folder holding the fused model and its model card.
+
         """
         target_folder = Path(self.target_dir)
         target_folder.mkdir(parents=True, exist_ok=True)
@@ -408,4 +416,26 @@ class MLXLoRATrainer(LoRATrainer):
             mlx_folder.mkdir(parents=True, exist_ok=True)
             if not self.convert(str(target_folder), str(mlx_folder)):
                 raise ValueError("converting to MLX format failed")
-        self._publish(str(target_folder), model_card, push_public)
+        (target_folder / "model_card.yml").write_bytes(model_card.to_yaml_bytes())
+        return str(target_folder)
+
+    def publish(self, model_card: ModelCard, push_public: bool = False) -> None:
+        """Upload the fused model to the build bucket.
+
+        Args:
+            model_card (ModelCard): Model card metadata.
+            push_public (bool): Also upload the public tarball. Defaults to False.
+
+        """
+        self._publish(self.target_dir, model_card, push_public)
+
+    def post_process(self, model_card: ModelCard, push_public: bool = False) -> None:
+        """Fuse, optionally convert, and upload the fine-tuned model.
+
+        Args:
+            model_card (ModelCard): Model card metadata.
+            push_public (bool): Also upload the public tarball. Defaults to False.
+
+        """
+        self.fuse_model(model_card)
+        self.publish(model_card, push_public)

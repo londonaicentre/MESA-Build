@@ -465,6 +465,17 @@ class TestExcludeOverlongSamples:
         )
         prepare_mocks.exclude_overlong_samples.assert_not_called()
 
+    def test_prepare_all_samples_excluded_raises_value_error(
+        self, prepare_mocks: PrepareMocks
+    ) -> None:
+        prepare_mocks.exclude_overlong_samples.side_effect = None
+        prepare_mocks.exclude_overlong_samples.return_value = []
+        with pytest.raises(ValueError, match=r"fit within max_seq_length \(1024\)"):
+            TrainingDataHandler.prepare(
+                SchemaFixture, PromptBuilderFixture(), ["foo"], "foo.bar1.2baz", 1024
+            )
+        prepare_mocks.open_mock.assert_called_once()
+
     def test_prepare_warns_when_more_than_half_samples_excluded(
         self, prepare_mocks: PrepareMocks, valid_sample_json: str
     ) -> None:
