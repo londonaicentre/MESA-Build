@@ -738,7 +738,7 @@ requires-dist = [
     { name = "londonaicentre-genoschema", editable = "../../schemas/genoschema" },
     { name = "londonaicentre-mesa-datagen", editable = "../../lib/datagen" },
     { name = "londonaicentre-mesa-finetune", editable = "../../lib/finetune" },
-    { name = "londonaicentre-mesa-runtime", specifier = ">=0.8.0" },
+    { name = "londonaicentre-mesa-runtime", specifier = ">=0.9.0" },
     { name = "python-dotenv", specifier = ">=1.2.1" },
 ]
 
