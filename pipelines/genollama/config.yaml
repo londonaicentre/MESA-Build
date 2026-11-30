@@ -15,7 +15,7 @@ training:
   epochs: 3                         # how many full passes over the training data
   learning_rate: 2e-4               # how big a step the model takes each update (too high = unstable, too low = slow)
   batch_size: 1                     # samples processed at once; keep at 1 for long (16k-32k) samples to avoid running out of memory
-  max_seq_length: 2048             # longest sample (in tokens) the model will read - anything longer is cut off
+  max_seq_length: 16384             # longest sample (in tokens) the model will read - anything longer is cut off
   lora:
     rank: 16                        # size of the small trainable add-on; higher = more capacity to learn but more memory
     alpha: 32                       # how strongly the add-on influences the model (mlx scale = alpha / rank = 2.0)
