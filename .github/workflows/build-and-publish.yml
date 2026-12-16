@@ -11,7 +11,34 @@ on:
         type: string
 
 jobs:
+  check:
+    runs-on: codebuild-londonaicentre-org-public-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      bumped: ${{ steps.version.outputs.bumped }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - name: check version is bumped
+        id: version
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          version=$(uv version --short)
+          previous=$(git show HEAD^:./pyproject.toml | grep '^version = ' | cut -d'"' -f2)
+          echo "tag=$PACKAGE-v$version" >> "$GITHUB_OUTPUT"
+          echo "bumped=$([ "$version" != "$previous" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
   build-and-publish:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' || needs.check.outputs.bumped == 'true'
     runs-on: codebuild-londonaicentre-org-public-runner-${{ github.run_id }}-${{ github.run_attempt }}
     environment: pypi
     permissions:
@@ -23,15 +50,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v7
-      - name: extract version
-        id: version
-        run: |
-          version=$(uv version --short)
-          echo "tag=${{ inputs.package }}-v$version" >> "$GITHUB_OUTPUT"
       - name: tag and release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.version.outputs.tag }}
+          tag_name: ${{ needs.check.outputs.tag }}
           generate_release_notes: true
           make_latest: false
       - run: uv build
