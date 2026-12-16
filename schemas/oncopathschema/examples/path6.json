@@ -1,0 +1,141 @@
+{
+  "is_pathology_report": true,
+  "is_neoplastic_disease_identified": true,
+  "clinical_indication": "Active surveillance for prostate cancer, Gleason 3+4, with an increase in size of a left midgland lesion.",
+  "specimens": [
+    {
+      "anatomical_site": "prostate",
+      "anatomical_site_name_desc": "Prostate, needle biopsy (template)",
+      "anatomical_subsite": null,
+      "laterality": null,
+      "procedure_desc": "needle biopsy (template)",
+      "is_sentinel": false,
+      "is_multifocal": false,
+      "is_multicentric": true,
+      "treatment_response": null,
+      "nodes_examined": null,
+      "nodes_positive": null,
+      "findings": [
+        {
+          "is_lymph_node": false,
+          "finding_status": "cancerous",
+          "finding_summary": "Acinar adenocarcinoma in the right posterior site (site C), involving 1 of 3 cores, Gleason score 3 + 4 = 7, measuring 2mm within a 14mm core (apical third).",
+          "features": [],
+          "morphology": "acinar_carcinoma",
+          "invasion_status": "invasive",
+          "tumour_nature": "not_stated_unclear",
+          "tumour_source": null,
+          "tumour_source_desc": null,
+          "differentiation": null,
+          "dimensions_desc": "2/14mm (apical third)",
+          "biomarkers": [],
+          "scores": [
+            {
+              "score_name": "gleason",
+              "score_name_desc": null,
+              "score_value": "3 + 4 = 7"
+            }
+          ]
+        },
+        {
+          "is_lymph_node": false,
+          "finding_status": "cancerous",
+          "finding_summary": "Acinar adenocarcinoma in the left midzone site (site E), involving 1 of 3 cores, Gleason score 4 + 3 = 7, measuring 5mm within a 16mm core (basal half).",
+          "features": [],
+          "morphology": "acinar_carcinoma",
+          "invasion_status": "invasive",
+          "tumour_nature": "not_stated_unclear",
+          "tumour_source": null,
+          "tumour_source_desc": null,
+          "differentiation": null,
+          "dimensions_desc": "5/16mm (basal half)",
+          "biomarkers": [],
+          "scores": [
+            {
+              "score_name": "gleason",
+              "score_name_desc": null,
+              "score_value": "4 + 3 = 7"
+            }
+          ]
+        },
+        {
+          "is_lymph_node": false,
+          "finding_status": "not_cancerous",
+          "finding_summary": "Right anterior: no adenocarcinoma identified (0/3 cores).",
+          "features": [],
+          "morphology": null,
+          "invasion_status": null,
+          "tumour_nature": null,
+          "tumour_source": null,
+          "tumour_source_desc": null,
+          "differentiation": null,
+          "dimensions_desc": null,
+          "biomarkers": [],
+          "scores": []
+        },
+        {
+          "is_lymph_node": false,
+          "finding_status": "not_cancerous",
+          "finding_summary": "Right midzone: no adenocarcinoma identified (0/3 cores).",
+          "features": [],
+          "morphology": null,
+          "invasion_status": null,
+          "tumour_nature": null,
+          "tumour_source": null,
+          "tumour_source_desc": null,
+          "differentiation": null,
+          "dimensions_desc": null,
+          "biomarkers": [],
+          "scores": []
+        },
+        {
+          "is_lymph_node": false,
+          "finding_status": "not_cancerous",
+          "finding_summary": "Left anterior: no adenocarcinoma identified (0/3 cores).",
+          "features": [],
+          "morphology": null,
+          "invasion_status": null,
+          "tumour_nature": null,
+          "tumour_source": null,
+          "tumour_source_desc": null,
+          "differentiation": null,
+          "dimensions_desc": null,
+          "biomarkers": [],
+          "scores": []
+        },
+        {
+          "is_lymph_node": false,
+          "finding_status": "not_cancerous",
+          "finding_summary": "Left posterior: no adenocarcinoma identified (0/3 cores).",
+          "features": [],
+          "morphology": null,
+          "invasion_status": null,
+          "tumour_nature": null,
+          "tumour_source": null,
+          "tumour_source_desc": null,
+          "differentiation": null,
+          "dimensions_desc": null,
+          "biomarkers": [],
+          "scores": []
+        },
+        {
+          "is_lymph_node": false,
+          "finding_status": "not_cancerous",
+          "finding_summary": "Left base: no adenocarcinoma identified (0/4 cores).",
+          "features": [],
+          "morphology": null,
+          "invasion_status": null,
+          "tumour_nature": null,
+          "tumour_source": null,
+          "tumour_source_desc": null,
+          "differentiation": null,
+          "dimensions_desc": null,
+          "biomarkers": [],
+          "scores": []
+        }
+      ],
+      "margins": []
+    }
+  ],
+  "report_summary": "Template prostate needle biopsy (sites A-G, 22 cores total) shows acinar adenocarcinoma in 2 of 22 cores at 2 of 7 sites (right posterior and left midzone). Highest Gleason score 4 + 3 = 7. Maximum cancer length 5mm, at the left midzone site."
+}

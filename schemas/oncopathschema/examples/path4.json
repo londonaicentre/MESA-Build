@@ -1,0 +1,50 @@
+{
+  "is_pathology_report": true,
+  "is_neoplastic_disease_identified": true,
+  "clinical_indication": "Slide review for bladder MDM; original diagnosis concurred.",
+  "specimens": [
+    {
+      "anatomical_site": "bladder",
+      "anatomical_site_name_desc": "Urinary bladder, right lateral wall, tumour, TURBT",
+      "anatomical_subsite": "right lateral wall",
+      "laterality": "right",
+      "procedure_desc": "slide review of TURBT specimen",
+      "is_sentinel": false,
+      "is_multifocal": false,
+      "is_multicentric": false,
+      "treatment_response": null,
+      "nodes_examined": null,
+      "nodes_positive": null,
+      "findings": [
+        {
+          "is_lymph_node": false,
+          "finding_status": "cancerous",
+          "finding_summary": "Papillary urothelial carcinoma, grade 3/high-grade, pT1.",
+          "features": [],
+          "morphology": "urothelial_carcinoma",
+          "invasion_status": "invasive",
+          "tumour_nature": "not_stated_unclear",
+          "tumour_source": null,
+          "tumour_source_desc": null,
+          "differentiation": null,
+          "dimensions_desc": null,
+          "biomarkers": [],
+          "scores": [
+            {
+              "score_name": "pathological_grade",
+              "score_name_desc": "grade",
+              "score_value": "grade 3/high-grade"
+            },
+            {
+              "score_name": "tnm_pathological",
+              "score_name_desc": null,
+              "score_value": "pT1"
+            }
+          ]
+        }
+      ],
+      "margins": []
+    }
+  ],
+  "report_summary": "Slide review for bladder MDM of a TURBT specimen from the right lateral bladder wall, confirming high-grade (grade 3) papillary urothelial carcinoma, pT1. Muscularis propria is clear of tumour. Original diagnosis concurred."
+}

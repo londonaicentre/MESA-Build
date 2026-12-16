@@ -1,0 +1,149 @@
+{
+  "is_pathology_report": true,
+  "is_neoplastic_disease_identified": true,
+  "clinical_indication": "Asymmetrically dense left breast on imaging (M3, U3).",
+  "specimens": [
+    {
+      "anatomical_site": "breast",
+      "anatomical_site_name_desc": "Left breast core biopsy",
+      "anatomical_subsite": null,
+      "laterality": "left",
+      "procedure_desc": "Core biopsy",
+      "is_sentinel": false,
+      "is_multifocal": false,
+      "is_multicentric": false,
+      "treatment_response": null,
+      "nodes_examined": null,
+      "nodes_positive": null,
+      "findings": [
+        {
+          "is_lymph_node": false,
+          "finding_status": "cancerous",
+          "finding_summary": "Two cores of densely fibrous breast tissue infiltrated by a predominantly small lymphocytic, vaguely nodular lymphoid proliferation with plasmacytoid differentiation, admixed mature plasma cells, eosinophils and scattered/focally aggregated larger blasts; residual ductal structures present, no lympho-epithelial lesions seen. Features consistent with extranodal marginal zone B-cell lymphoma, presumed MALT type, with no evidence of high-grade transformation at this site.",
+          "features": [
+            {
+              "feature": "other",
+              "feature_name_desc": "lympho-epithelial lesions",
+              "feature_status": "absent"
+            },
+            {
+              "feature": "other",
+              "feature_name_desc": "high grade progression/transformation",
+              "feature_status": "absent"
+            }
+          ],
+          "morphology": "marginal_zone_lymphoma",
+          "invasion_status": "not_stated",
+          "tumour_nature": "primary",
+          "tumour_source": null,
+          "tumour_source_desc": null,
+          "differentiation": null,
+          "dimensions_desc": null,
+          "biomarkers": [
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "CD20",
+              "biomarker_status": "altered",
+              "method": "immunohistochemistry",
+              "result_value": "Positive"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "CD79a",
+              "biomarker_status": "altered",
+              "method": "immunohistochemistry",
+              "result_value": "Positive"
+            },
+            {
+              "biomarker": "bcl2",
+              "biomarker_name_desc": "BCL2",
+              "biomarker_status": "altered",
+              "method": "immunohistochemistry",
+              "result_value": "Positive"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "CD5",
+              "biomarker_status": "negative",
+              "method": "immunohistochemistry",
+              "result_value": "Negative"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "CD10",
+              "biomarker_status": "negative",
+              "method": "immunohistochemistry",
+              "result_value": "Negative, though a few of the larger blasts (interpreted as overrun follicles) are CD10 positive"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "Cyclin D1",
+              "biomarker_status": "negative",
+              "method": "immunohistochemistry",
+              "result_value": "Negative"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "CD23",
+              "biomarker_status": "altered",
+              "method": "immunohistochemistry",
+              "result_value": "Patchy expression"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "IRF4/MUM1",
+              "biomarker_status": "altered",
+              "method": "immunohistochemistry",
+              "result_value": "Expressed in a proportion of cells, mainly among the larger cells; unusual finding in this context"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "BCL6",
+              "biomarker_status": "altered",
+              "method": "immunohistochemistry",
+              "result_value": "Expressed in a proportion of cells, mainly among the larger cells"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "CD30",
+              "biomarker_status": "altered",
+              "method": "immunohistochemistry",
+              "result_value": "Expressed in a proportion of cells, mainly among the larger cells"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "CD138",
+              "biomarker_status": "altered",
+              "method": "immunohistochemistry",
+              "result_value": "Expressed in a few areas of greatest confluence of larger cells, part of the plasmacytoid/plasma cell component"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "Kappa",
+              "biomarker_status": "not_assessable",
+              "method": "immunohistochemistry",
+              "result_value": "Uninformative"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "Lambda",
+              "biomarker_status": "not_assessable",
+              "method": "immunohistochemistry",
+              "result_value": "Uninformative"
+            },
+            {
+              "biomarker": "other",
+              "biomarker_name_desc": "proliferative fraction",
+              "biomarker_status": "altered",
+              "method": null,
+              "result_value": "Generally low, approximately 20% (varies)"
+            }
+          ],
+          "scores": []
+        }
+      ],
+      "margins": []
+    }
+  ],
+  "report_summary": "Left breast core biopsy performed for asymmetrically dense left breast on imaging (M3, U3) shows extranodal marginal zone B-cell lymphoma, presumed to be of MALT type, with an immunophenotype of CD20+, CD79a+, BCL2+, CD5-, CD10-, cyclin D1-, patchy CD23, and a subset of larger cells expressing IRF4/MUM1, BCL6, CD30 and CD138. Kappa/lambda immunohistochemistry was uninformative. proliferative fraction generally low (~20%). No evidence of high-grade transformation at this site."
+}

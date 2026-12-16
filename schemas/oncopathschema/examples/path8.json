@@ -1,0 +1,45 @@
+{
+  "is_pathology_report": true,
+  "is_neoplastic_disease_identified": false,
+  "clinical_indication": "2-month history of erythematous non-specific patches on the lower legs, clinically DSAP. Attends for phototherapy twice weekly for chronic itch secondary to liver sclerosis. Background stage IV melanoma.",
+  "specimens": [
+    {
+      "anatomical_site": "skin",
+      "anatomical_site_name_desc": "Left shin, punch biopsy",
+      "anatomical_subsite": "left shin",
+      "laterality": "left",
+      "procedure_desc": "4mm punch biopsy",
+      "is_sentinel": false,
+      "is_multifocal": false,
+      "is_multicentric": false,
+      "treatment_response": null,
+      "nodes_examined": null,
+      "nodes_positive": null,
+      "findings": [
+        {
+          "is_lymph_node": false,
+          "finding_status": "not_cancerous",
+          "finding_summary": "Mild hyperkeratosis with an attenuated/atrophic epidermis and a mild chronic perivascular inflammatory cell infiltrate in the superficial reticular dermis. No convincing evidence of cornoid lamella identified in the planes of section examined across multiple recut levels, arguing against the clinical suspicion of DSAP. Close clinicopathological correlation advised.",
+          "features": [
+            {
+              "feature": "inflammation",
+              "feature_name_desc": null,
+              "feature_status": "present"
+            }
+          ],
+          "morphology": null,
+          "invasion_status": null,
+          "tumour_nature": null,
+          "tumour_source": null,
+          "tumour_source_desc": null,
+          "differentiation": null,
+          "dimensions_desc": null,
+          "biomarkers": [],
+          "scores": []
+        }
+      ],
+      "margins": []
+    }
+  ],
+  "report_summary": "4mm punch biopsy of the left shin, taken for a 2-month history of erythematous patches clinically suspected to be DSAP. Multiple recut sections show mild hyperkeratosis, an atrophic epidermis, and a mild chronic perivascular inflammatory infiltrate, with no convincing evidence of cornoid lamella to support a diagnosis of DSAP. Close clinicopathological correlation advised. No malignancy identified on this specimen."
+}
