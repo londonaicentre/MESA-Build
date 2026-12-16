@@ -1,5 +1,8 @@
-"""Test that the canonical example validates."""
+"""Test that the examples validate."""
 
+from pathlib import Path
+
+import pytest
 from mesa_types import TrainingExample
 
 from oncopathschema.prompt_builder import PromptBuilder
@@ -17,3 +20,13 @@ def test_example_validates() -> None:
 
     assert validated is not None
     assert validated.is_pathology_report is True
+
+
+@pytest.mark.parametrize(
+    "path",
+    sorted((Path(__file__).parents[1] / "examples").glob("*.json")),
+    ids=lambda path: path.name,
+)
+def test_further_example_validates(path: Path) -> None:
+    """Test that each further example's output validates against the schema."""
+    assert OncoPathModel.model_validate_json(path.read_text()) is not None
