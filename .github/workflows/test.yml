@@ -23,15 +23,9 @@ jobs:
           scan-ref: ${{ inputs.working-directory }}/uv.lock
           ignore-unfixed: true
           exit-code: 1
-      - name: check version is bumped
-        run: |
-          current=$(grep '^version = ' pyproject.toml | cut -d'"' -f2)
-          main=$(git show origin/main:${{ inputs.working-directory }}/pyproject.toml | grep '^version = ' | cut -d'"' -f2)
-          if [ "$current" = "$main" ]; then
-            echo "version must be bumped from $main"
-            exit 1
-          fi
       - uses: astral-sh/setup-uv@v7
+      - name: check version is bumped
+        run: "$GITHUB_WORKSPACE/.github/scripts/check-version-bump.sh"
       - run: uv sync
       - run: uv run ruff check src/ tests/
       - run: uv run mypy src/ tests/
