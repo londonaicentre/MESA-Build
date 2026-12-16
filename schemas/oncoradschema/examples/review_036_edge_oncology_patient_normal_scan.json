@@ -1,0 +1,46 @@
+{
+  "content": "MRI BREAST BILATERAL - ANNUAL SURVEILLANCE\nDate: 14/05/2026 10:30\nPerformed in: MRI DEPT - THE ROYAL MARSDEN NHS FOUNDATION TRUST\n\nPATIENT: [Anonymised] - 44F\nReferring: Clinical Genetics / High-Risk Screening Programme\n\nINDICATION:\n44F BRCA2 pathogenic variant carrier. Strong FHx (mother and maternal aunt bilateral breast cancer). No personal history of breast cancer. Annual MRI surveillance as per NICE guidance for high-risk women under 50. Previous annual MRI 2025 - normal. Asymptomatic.\n\nTECHNIQUE:\nMRI both breasts with IV gadolinium. High-risk surveillance protocol.\n\nFINDINGS:\nBPE: Mild background parenchymal enhancement.\nFibroglandular pattern: ACR C heterogenously dense.\n\nRIGHT BREAST:\nNo suspicious mass, NME, or focal enhancement. No architectural distortion. Normal appearances.\n\nLEFT BREAST:\nNo suspicious mass, NME, or focal enhancement. No architectural distortion. Normal appearances.\n\nBILATERAL AXILLAE:\nNormal morphology lymph nodes bilaterally. No pathological nodes.\n\nBILATERAL IMC:\nNo IMC lymphadenopathy.\n\nNo extramammary findings of significance on limited FOV.\n\nCONCLUSION:\nNormal bilateral breast MRI. No evidence of malignancy.\nRight MRI 1. Left MRI 1.\nContinue annual MRI surveillance as per NICE high-risk protocol. Next scan due 2027.\n\nRCR: Right MRI 1, Left MRI 1\n\nReported By: Dr A. Foster, Consultant Radiologist GMC 5720034\nReported On: 14/05/2026\n",
+  "output": {
+    "is_radiology_report": true,
+    "is_oncology_related": true,
+    "is_malignancy_identified_on_scan": false,
+    "is_malignancy_suspected_on_scan": false,
+    "scan_metadata": {
+      "modality": "mri",
+      "contrast": "with_contrast",
+      "regions": [
+        "breast",
+        "axilla"
+      ],
+      "image_quality_desc": null
+    },
+    "scan_rationale": "routine_screening",
+    "cancer_status": null,
+    "specialty_specific_scores": [
+      {
+        "scoring_system": "acr_breast_density",
+        "scoring_system_name_desc": "Fibroglandular pattern: ACR",
+        "score_or_stage": "C",
+        "laterality": "bilateral",
+        "score_desc": "Fibroglandular pattern: ACR C heterogenously dense."
+      },
+      {
+        "scoring_system": "rcr",
+        "scoring_system_name_desc": "RCR",
+        "score_or_stage": "MRI 1",
+        "laterality": "right",
+        "score_desc": "RCR: Right MRI 1, Left MRI 1"
+      },
+      {
+        "scoring_system": "rcr",
+        "scoring_system_name_desc": "RCR",
+        "score_or_stage": "MRI 1",
+        "laterality": "left",
+        "score_desc": "RCR: Right MRI 1, Left MRI 1"
+      }
+    ],
+    "cancer_lesions": [],
+    "non_cancer_findings": [],
+    "report_summary": "Annual high-risk surveillance bilateral breast MRI with IV gadolinium in a BRCA2 pathogenic variant carrier with no personal history of breast cancer. Mild background parenchymal enhancement, ACR C heterogeneously dense fibroglandular pattern. No suspicious mass, non-mass enhancement, focal enhancement or architectural distortion in either breast. Normal axillary lymph nodes bilaterally and no internal mammary chain lymphadenopathy. Normal bilateral breast MRI with no evidence of malignancy; RCR Right MRI 1, Left MRI 1. Continue annual MRI surveillance per NICE high-risk protocol."
+  }
+}
