@@ -51,22 +51,22 @@ class ClinicalFindingType(str, Enum):
     FAMILY_HISTORY = "family_history"  # morbidity or finding in a family member
 
 class ClassificationType(str, Enum):
-    PVS1 = "PVS1 - (Very Strong)"
-    PS1 = "PS1 - (Strong)"
-    PS2 = "PS2 - (Strong)"
-    PS3 = "PS3 - (Strong)"
-    PS4 = "PS4 - (Strong)"
-    PM1 = "PM1 - (Moderate)"
-    PM2 = "PM2 - (Moderate)"
-    PM3 = "PM3 - (Moderate)"
-    PM4 = "PM4 - (Moderate)" 
-    PP1 = "PP1 - (Supporting)"
-    PP2 = "PP2 - (Supporting)"
-    PP3 = "PP3 - (Supporting)"
-    PP4 = "PP4 - (Supporting)"
-    PP5 = "PP5 - (Supporting)"
-    BS1 = "BS1 - (Strong)"
-    BP1 = "BP1 - (Supporting)"
+    PVS1 = "pvs1 - (very strong)"
+    PS1 = "ps1 - (strong)"
+    PS2 = "ps2 - (strong)"
+    PS3 = "ps3 - (strong)"
+    PS4 = "ps4 - (strong)"
+    PM1 = "pm1 - (moderate)"
+    PM2 = "pm2 - (moderate)"
+    PM3 = "pm3 - (moderate)"
+    PM4 = "pm4 - (moderate)" 
+    PP1 = "pp1 - (supporting)"
+    PP2 = "pp2 - (supporting)"
+    PP3 = "pp3 - (supporting)"
+    PP4 = "pp4 - (supporting)"
+    PP5 = "pp5 - (supporting)"
+    BS1 = "bs1 - (strong)"
+    BP1 = "bp1 - (supporting)"
 
 class ClinicalFinding(CaseInsensitiveEnumModel):
     type: ClinicalFindingType = Field(..., description="Type of clinical finding")
