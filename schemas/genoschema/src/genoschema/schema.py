@@ -50,6 +50,23 @@ class ClinicalFindingType(str, Enum):
     PATIENT_FINDING = "patient_finding"  # symptoms, signs, or other observations
     FAMILY_HISTORY = "family_history"  # morbidity or finding in a family member
 
+class ClassificationType(str, Enum):
+    PVS1 = "pvs1 - (very strong)"
+    PS1 = "ps1 - (strong)"
+    PS2 = "ps2 - (strong)"
+    PS3 = "ps3 - (strong)"
+    PS4 = "ps4 - (strong)"
+    PM1 = "pm1 - (moderate)"
+    PM2 = "pm2 - (moderate)"
+    PM3 = "pm3 - (moderate)"
+    PM4 = "pm4 - (moderate)" 
+    PP1 = "pp1 - (supporting)"
+    PP2 = "pp2 - (supporting)"
+    PP3 = "pp3 - (supporting)"
+    PP4 = "pp4 - (supporting)"
+    PP5 = "pp5 - (supporting)"
+    BS1 = "bs1 - (strong)"
+    BP1 = "bp1 - (supporting)"
 
 class ClinicalFinding(CaseInsensitiveEnumModel):
     type: ClinicalFindingType = Field(..., description="Type of clinical finding")
@@ -101,6 +118,14 @@ class CategoricalResult(CaseInsensitiveEnumModel):
         ..., description="Assigned category (e.g., 'Pathogenic', 'Positive', 'High')"
     )
 
+class VariantClassification(CaseInsensitiveEnumModel):
+    classification_criteria: ClassificationType = Field(
+        ...,
+        description="ACGS/ACMG variant interpretation criteria eg PS3, PP4, PM2 and strength of evidence applied",
+    )
+    evidence: str = Field(
+        ..., description="Reference to source of evidence for criteria applied"
+    )
 
 class BiomarkerTestResult(CaseInsensitiveEnumModel):
     test_subject: str = Field(
@@ -144,6 +169,9 @@ class BiomarkerTestResult(CaseInsensitiveEnumModel):
     )
     categorical_results: List[CategoricalResult] = Field(
         default_factory=list, description="Categorical classifications of the finding"
+    )
+    variant_classification: List[VariantClassification] = Field(
+        default_factory=list, description="ACGS/ACMG classifications of the detected variant"
     )
     clinical_implications: Optional[str] = Field(
         None,
